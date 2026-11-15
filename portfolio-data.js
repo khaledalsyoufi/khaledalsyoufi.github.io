@@ -495,6 +495,23 @@ window.portfolioData = {
             description: "Engaging social media campaigns, post designs, and digital marketing visuals crafted to boost brand presence and audience interaction.",
             projects: [
                 {
+                    title: "Dweib Agency",
+                    year: "2026",
+                    role: "SOCIAL MEDIA DESIGN",
+                    cover: "projects/social/dweib/a_thing_of_the_past.webp",
+                    gallery: [
+                        "projects/social/dweib/a_thing_of_the_past.webp",
+                        "projects/social/dweib/target_the_right_audience.webp",
+                        "projects/social/dweib/rest_in_pieces.webp",
+                        "projects/social/dweib/window_cant_be_closed.webp",
+                        "projects/social/dweib/succeed_more_than_expected.webp",
+                        "projects/social/dweib/product_speaks.webp",
+                        "projects/social/dweib/abandoned_carts.webp",
+                        "projects/social/dweib/website_should_work.webp"
+                    ],
+                    description: "Social media campaign designs and visual assets."
+                },
+                {
                     title: "OET with Ahmed Hesham",
                     year: "2026",
                     role: "SOCIAL MEDIA DESIGN",
@@ -623,20 +640,6 @@ window.portfolioData = {
                         "projects/social/taj_spa/stress_shows_on_body.webp",
                         "projects/social/taj_spa/clear_skin.webp",
                         "projects/social/taj_spa/lavender_moroccan_bath.webp"
-                    ],
-                    description: "Social media campaign designs and visual assets."
-                },
-                {
-                    title: "Dweib Agency",
-                    year: "2026",
-                    role: "SOCIAL MEDIA DESIGN",
-                    cover: "projects/social/dweib/window_cant_be_closed.webp",
-                    gallery: [
-                        "projects/social/dweib/window_cant_be_closed.webp",
-                        "projects/social/dweib/succeed_more_than_expected.webp",
-                        "projects/social/dweib/product_speaks.webp",
-                        "projects/social/dweib/abandoned_carts.webp",
-                        "projects/social/dweib/website_should_work.webp"
                     ],
                     description: "Social media campaign designs and visual assets."
                 },
