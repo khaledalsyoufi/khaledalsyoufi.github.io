@@ -66,11 +66,11 @@ function makeGlobeLines(radius) {
 // it into a full ring. The intro animates between the two.
 function makeTextRing(radius) {
     const canvas = document.createElement('canvas');
-    canvas.width = 4096;
-    canvas.height = 256;
+    canvas.width = window.matchMedia('(max-width: 768px)').matches ? 2048 : 4096;
+    canvas.height = canvas.width / 16;
     const ctx = canvas.getContext('2d');
     const font = 'Teletactile, "IBM Plex Mono", monospace';
-    ctx.font = `150px ${font}`;
+    ctx.font = `${Math.round(canvas.height * 0.59)}px ${font}`;
     ctx.fillStyle = '#f2f2f2';
     ctx.textBaseline = 'middle';
     // Repeat the phrase until it fills the strip so the seam disappears.
@@ -82,7 +82,13 @@ function makeTextRing(radius) {
     for (let i = 0; i < reps; i++) ctx.fillText(RING_TEXT, i * unit, canvas.height / 2);
     ctx.restore();
 
-    const tex = new THREE.CanvasTexture(canvas);
+    // Hand the text to the GPU as a plain image, not the canvas: mobile
+    // browsers can wipe a detached canvas while another page is open, and the
+    // ring would come back blank when the texture is re-uploaded.
+    const img = new Image();
+    const tex = new THREE.Texture(img);
+    img.onload = () => { tex.needsUpdate = true; };
+    img.src = canvas.toDataURL('image/png');
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.wrapS = THREE.RepeatWrapping;
     // Put the middle of one phrase at the centre of the strip.
