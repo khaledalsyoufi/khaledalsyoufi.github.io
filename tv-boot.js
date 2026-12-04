@@ -377,9 +377,13 @@
             return !!(window.WebGL2RenderingContext && c.getContext('webgl2'));
         } catch (e) { return false; }
     };
+    // On a local dev server the 2D fallback set is never shown: give the 3D set
+    // longer to load, and skip the intro if it still can't start.
+    const IS_LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+
     async function make3D() {
         if (!webgl() || !HTMLScriptElement.supports || !HTMLScriptElement.supports('importmap')) return null;
-        const mod = await Promise.race([import('./tv3d.js?v=4'), wait(LOAD_3D).then(() => null)]).catch(() => null);
+        const mod = await Promise.race([import('./tv3d.js?v=4'), wait(IS_LOCAL ? 15000 : LOAD_3D).then(() => null)]).catch(() => null);
         if (!mod) return null;
         try { return mod.createView(S, { q }); } catch (e) { return null; }
     }
@@ -454,6 +458,10 @@
 
         (async () => {
             view = await make3D();
+            if (!view && IS_LOCAL) {
+                finish();
+                return;
+            }
             if (!view) {
                 view = cssView;
                 root.classList.add('is-css');

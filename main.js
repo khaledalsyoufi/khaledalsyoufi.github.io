@@ -1612,7 +1612,7 @@ function initSectionViews() {
 
         body.classList.add('view-mode');
         // Clients and Info are full-screen stages: nothing behind them should scroll.
-        body.classList.toggle('view-fixed', nextView === 'clients' || nextView === 'about');
+        body.classList.toggle('view-fixed', nextView === 'clients' || nextView === 'about' || nextView === 'home');
 
         pageViews.forEach((view) => {
             const isVisible = view.dataset.view === nextView;

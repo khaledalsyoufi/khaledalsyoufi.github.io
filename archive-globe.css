@@ -1,0 +1,73 @@
+/* Archive view: globe of project covers */
+.archive {
+    position: fixed;
+    inset: 0;
+    padding: 0;
+    overflow: hidden;
+    background: radial-gradient(ellipse at center, #1c1c1c 0%, #0a0a0a 70%);
+}
+
+.archive .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.archive-stage {
+    position: absolute;
+    inset: 0;
+}
+
+.archive-stage canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: none;
+}
+
+.archive-hover {
+    position: absolute;
+    left: 50%;
+    top: 14%;
+    transform: translateX(-50%);
+    margin: 0;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: #fff;
+    opacity: 0;
+    transition: opacity 0.2s;
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+.archive-hover.is-on { opacity: 1; }
+
+.archive-hint {
+    position: absolute;
+    left: 50%;
+    bottom: 84px;
+    transform: translateX(-50%);
+    margin: 0;
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.45);
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+
+@media (max-width: 768px) {
+    .archive-hint { bottom: 72px; font-size: 10px; }
+}
+
+@media (max-height: 500px) {
+    .archive-hint { display: none; }
+    .archive-hover { top: 10%; }
+}
+
+/* The old hero is kept in the page for scripts that read it, but never shown. */
+.hero[hidden] { display: none !important; }
+
