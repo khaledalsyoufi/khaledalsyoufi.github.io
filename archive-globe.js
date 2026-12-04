@@ -216,7 +216,12 @@ function init(section) {
             if (hit) openProject(hit.object.userData);
         }
     });
-    el.addEventListener('pointerleave', () => { hovered = null; label.classList.remove('is-on'); });
+    el.addEventListener('pointerleave', () => {
+        hovered = null;
+        pointer.set(9, 9);
+        label.classList.remove('is-on');
+        document.querySelector('.custom-cursor')?.classList.remove('hover');
+    });
 
     const resize = () => {
         const w = stage.clientWidth, h = stage.clientHeight;
@@ -299,7 +304,14 @@ function init(section) {
         const hit = ray.intersectObjects(cards).find((h) => h.object.userData.front > 0.45)?.object || null;
         if (hit !== hovered) {
             hovered = hit;
-            el.style.cursor = hit ? 'pointer' : 'grab';
+            // Use the site's own cursor when it's on; the native one otherwise.
+            const custom = document.body.classList.contains('has-custom-cursor') && document.querySelector('.custom-cursor');
+            if (custom) {
+                el.style.cursor = '';
+                custom.classList.toggle('hover', !!hit);
+            } else {
+                el.style.cursor = hit ? 'pointer' : 'grab';
+            }
             const svc = hit ? hit.userData.service.replace(/[-&]+/g, ' ').toUpperCase() : '';
             label.textContent = hit ? (hit.userData.title ? `${hit.userData.title} // ${svc}` : svc) : '';
             label.classList.toggle('is-on', !!hit);

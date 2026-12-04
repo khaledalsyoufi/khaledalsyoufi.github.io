@@ -29,6 +29,10 @@
     touch-action: none;
 }
 
+body.has-custom-cursor .archive-stage canvas {
+    cursor: none;
+}
+
 .archive-hover {
     position: absolute;
     left: 50%;
