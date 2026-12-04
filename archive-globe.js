@@ -79,7 +79,19 @@ function makeTextRing(radius) {
     const reps = Math.max(1, Math.round(canvas.width / unit));
     ctx.save();
     ctx.scale(canvas.width / (unit * reps), 1);
-    for (let i = 0; i < reps; i++) ctx.fillText(RING_TEXT, i * unit, canvas.height / 2);
+    const drawAll = () => {
+        for (let i = 0; i < reps; i++) ctx.fillText(RING_TEXT, i * unit, canvas.height / 2);
+    };
+    // Glow: a wide soft halo, a tighter bright one, then the crisp letters on top.
+    const h = canvas.height;
+    ctx.shadowColor = 'rgba(255, 255, 255, 0.55)';
+    ctx.shadowBlur = h * 0.28;
+    drawAll();
+    ctx.shadowColor = 'rgba(255, 255, 255, 0.9)';
+    ctx.shadowBlur = h * 0.08;
+    drawAll();
+    ctx.shadowBlur = 0;
+    drawAll();
     ctx.restore();
 
     // Hand the text to the GPU as a plain image, not the canvas: mobile
