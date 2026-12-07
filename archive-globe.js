@@ -66,7 +66,7 @@ function makeGlobeLines(radius) {
 // it into a full ring. The intro animates between the two.
 function makeTextRing(radius) {
     const canvas = document.createElement('canvas');
-    canvas.width = window.matchMedia('(max-width: 768px)').matches ? 2048 : 4096;
+    canvas.width = (window.SITE_LITE || window.matchMedia('(max-width: 768px)').matches) ? 2048 : 4096;
     canvas.height = canvas.width / 16;
     const ctx = canvas.getContext('2d');
     const font = 'Teletactile, "IBM Plex Mono", monospace';
@@ -148,8 +148,9 @@ function init(section) {
     const isSmall = window.matchMedia('(max-width: 768px)').matches;
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    const lite = !!window.SITE_LITE;
+    const renderer = new THREE.WebGLRenderer({ antialias: !lite, alpha: true, powerPreference: lite ? 'low-power' : 'default' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, lite ? 1.25 : 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     stage.appendChild(renderer.domElement);
 
@@ -166,7 +167,7 @@ function init(section) {
     scene.add(ring); // spins on its own, against the cards
 
     // Cards spread evenly over an outer sphere (Fibonacci lattice).
-    const projects = collectProjects().slice(0, isSmall ? 18 : 40);
+    const projects = collectProjects().slice(0, lite ? (isSmall ? 14 : 24) : (isSmall ? 18 : 40));
     const loader = new THREE.TextureLoader();
     const cards = [];
     const R = 3.7;
@@ -189,13 +190,17 @@ function init(section) {
         world.add(mesh);
         cards.push(mesh);
 
-        loader.load(p.src, (tex) => {
+        // Small copy made for the globe (public/images/globe); the gallery
+        // still opens the full-quality file. Falls back to it if missing.
+        const thumb = 'public/images/globe/' + p.src.replace(/^projects\//, '').replace(/\.(png|jpe?g|avif)$/i, '.webp');
+        const onTex = (tex) => {
             tex.colorSpace = THREE.SRGBColorSpace;
             const aspect = tex.image.width / tex.image.height || 1.33;
             mesh.scale.set(Math.min(1.25, aspect / 1.33), 1, 1);
             mat.map = tex;
                         mat.needsUpdate = true;
-        });
+        };
+        loader.load(thumb, onTex, undefined, () => loader.load(p.src, onTex));
     });
 
     // Pointer: drag in any direction to spin and tip the globe, click a card to open its work.

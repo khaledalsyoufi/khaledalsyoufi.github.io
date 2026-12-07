@@ -861,7 +861,7 @@
        accordions keep working as plain DOM.
        ---------------------------------------------------------------------- */
     const tiles = (() => {
-        if (reducedMotion || !finePointer) return null;
+        if (reducedMotion || !finePointer || window.SITE_LITE) return null;
 
         const glCanvas = document.createElement('canvas');
         const gl = glCanvas.getContext('webgl', { alpha: false, antialias: false, premultipliedAlpha: false });

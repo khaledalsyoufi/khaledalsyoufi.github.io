@@ -49,7 +49,7 @@ export function createView(S, opts) {
     black.className = 'tv3d-black';
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.SITE_LITE ? 1.25 : (small ? 1.5 : 2)));
     renderer.setClearColor(0x050505, 1);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;

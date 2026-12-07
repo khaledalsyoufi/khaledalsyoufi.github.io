@@ -375,6 +375,11 @@ button:focus-visible,
     );
 }
 
+/* Weak devices: no full-screen blending, rolling band or glass blur. */
+html.lite .crt { mix-blend-mode: normal; opacity: 0.6; }
+html.lite .crt::after { animation: none; display: none; }
+html.lite * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+
 @media (prefers-reduced-motion: reduce) {
     .crt,
     .crt::after {

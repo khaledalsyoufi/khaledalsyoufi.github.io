@@ -2,8 +2,8 @@
   First-load intro: an old TV on a VHS deck in a dark room, lit by one lamp.
 
   The set is 3D (tv3d.js, three.js from the import map in index.html's head) wherever WebGL works; where it
-  doesn't, or three.js doesn't arrive within LOAD_3D, the same story plays on a CSS-drawn TV (#loader .tvb,
-  tv-boot.css).
+  doesn't, on a very weak device (window.SITE_VERY_WEAK), or when three.js doesn't arrive within LOAD_3D, the
+  intro is skipped and the page opens straight away.
 
   The set waits, dark, for the visitor to turn it on (a click or a key): browsers only let sound start from a
   gesture, and the intro has its own (sfx below, synthesised with Web Audio, nothing to download; it keeps
@@ -26,15 +26,11 @@
     const root = loader && loader.querySelector('.tvb');
     if (!root) return;
 
-    const $ = (s) => root.querySelector(s);
-    const stage = $('.tvb-stage'), screen = $('.tvb-screen'), log = $('.tvb-log'), fill = $('.tvb-bar i'),
-        pctEl = $('.tvb-pct'), counterEl = $('.tvb-counter'), dispEl = $('.tvb-disp-text'),
-        line = $('.tvb-line'), noise = $('.tvb-static'), fade = $('.tvb-fade');
 
     const SEEN = 'ka-tv-boot-seen';
     const TEMPO = 170;           // ms: the least time between two printed lines
     const PART_TIMEOUT = 8000;   // ms a part may take before it's printed SKIP
-    const LOAD_3D = 6000;        // ms three.js and the 3D set may take before the CSS TV plays instead
+    const LOAD_3D = 6000;        // ms three.js and the 3D set may take before the intro is skipped
     const HARD_CAP = 24000;      // ms after turning on, past which the page is handed over whatever happens
     const FF_SPEED = 0.3;        // time scale while fast-forwarding
 
@@ -278,12 +274,6 @@
         S.counter = fmt(tapeMs);
         S.shown += (S.target - S.shown) * Math.min(1, 0.16 / Math.max(q(), 0.3));
         if (Math.abs(S.target - S.shown) < 0.002) S.shown = S.target;
-        if (view === cssView) {
-            counterEl.textContent = S.counter;
-            dispEl.textContent = S.counter.slice(-5);
-            fill.style.width = (S.shown * 100).toFixed(2) + '%';
-            pctEl.textContent = String(Math.round(S.shown * 100)).padStart(3, '0') + '%';
-        }
         requestAnimationFrame(frame);
     };
 
@@ -311,65 +301,6 @@
         })();
     });
 
-    // ---- the CSS TV, for where the 3D set can't play ----
-    const anim = (el, frames, ms, opts = {}) => el.animate(frames, {
-        duration: ms * q(), fill: 'forwards', easing: 'cubic-bezier(.2,.8,.2,1)', ...opts,
-    });
-
-    const cssView = {
-        gate() { root.classList.add('is-gate'); },
-        started() { root.classList.remove('is-gate'); },
-        async tapeIn() {
-            root.classList.add('is-tape');
-            dispEl.textContent = 'LOAD';
-            await T(950);
-        },
-        async powerOn() {
-            root.classList.add('is-on');
-            anim(line, [{ transform: 'scaleX(0)', opacity: 0 }, { transform: 'scaleX(1)', opacity: 1 }], 220);
-            await T(300);
-            anim(line, [{ transform: 'scale(1, 1)', opacity: 1 }, { transform: 'scale(1, 130)', opacity: 0 }], 240, { easing: 'ease-in' });
-            anim(noise, [{ opacity: 0 }, { opacity: 0.9 }], 160);
-            await T(420);
-            root.classList.add('is-play');
-            anim(noise, [{ opacity: 0.9 }, { opacity: 0.1 }], 480, { easing: 'ease-out' });
-        },
-        addLine({ label, status }) {
-            const li = document.createElement('li');
-            if (status !== 'OK') li.className = 'is-skip';
-            li.innerHTML = '<span></span><i></i><b></b>';
-            li.firstChild.textContent = label;
-            li.lastChild.textContent = status;
-            log.appendChild(li);
-        },
-        fastForward() {
-            root.classList.add('is-ff');
-            root.style.setProperty('--tvb-q', q());
-        },
-        done() { root.classList.add('is-done'); },
-        // the camera pushes in until the glass more than fills the viewport, and the picture goes to black
-        async zoom() {
-            root.classList.add('is-zoom');
-            const sr = screen.getBoundingClientRect();
-            const st = stage.getBoundingClientRect();
-            const vw = document.documentElement.clientWidth, vh = window.innerHeight;
-            const scale = Math.max(vw / sr.width, vh / sr.height) * 1.18;
-            const cx = sr.left + sr.width / 2, cy = sr.top + sr.height / 2;
-            stage.style.transformOrigin = `${cx - st.left}px ${cy - st.top}px`;
-            const ms = 1300;
-            fade.style.background = '#000';
-            anim(noise, [{ opacity: 0.1 }, { opacity: 0.55, offset: 0.6 }, { opacity: 0 }], ms, { easing: 'linear' });
-            anim(fade, [{ opacity: 0 }, { opacity: 0, offset: 0.5 }, { opacity: 1 }], ms, { easing: 'ease-in' });
-            await anim(stage, [
-                { transform: 'translate(0px, 0px) scale(1)' },
-                { transform: `translate(${vw / 2 - cx}px, ${vh / 2 - cy}px) scale(${scale})` },
-            ], ms, { easing: 'cubic-bezier(.7,0,.2,1)' }).finished.catch(() => {});
-        },
-        // #loader fades (0.45s) off the page once it's handed over
-        unveil: () => wait(700),
-        dispose() {},
-    };
-
     // ---- the 3D set ----
     const webgl = () => {
         try {
@@ -377,13 +308,12 @@
             return !!(window.WebGL2RenderingContext && c.getContext('webgl2'));
         } catch (e) { return false; }
     };
-    // On a local dev server the 2D fallback set is never shown: give the 3D set
-    // longer to load, and skip the intro if it still can't start.
+    // On a local dev server, give the 3D set longer to load.
     const IS_LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 
     async function make3D() {
-        if (!webgl() || !HTMLScriptElement.supports || !HTMLScriptElement.supports('importmap')) return null;
-        const mod = await Promise.race([import('./tv3d.js?v=4'), wait(IS_LOCAL ? 15000 : LOAD_3D).then(() => null)]).catch(() => null);
+        if (window.SITE_VERY_WEAK || !webgl() || !HTMLScriptElement.supports || !HTMLScriptElement.supports('importmap')) return null;
+        const mod = await Promise.race([import('./tv3d.js?v=5'), wait(IS_LOCAL ? 15000 : LOAD_3D).then(() => null)]).catch(() => null);
         if (!mod) return null;
         try { return mod.createView(S, { q }); } catch (e) { return null; }
     }
@@ -439,7 +369,6 @@
         if (started) return;
         started = true;
         tvBoot.active = true;
-        root.style.setProperty('--tvb-q', base);
 
         const results = track();   // loading is measured from now, while the set waits to be turned on
         let handed = false, finished = false;
@@ -458,13 +387,10 @@
 
         (async () => {
             view = await make3D();
-            if (!view && IS_LOCAL) {
+            // No 3D set (very weak device, no WebGL, or too slow to load): skip the intro.
+            if (!view) {
                 finish();
                 return;
-            }
-            if (!view) {
-                view = cssView;
-                root.classList.add('is-css');
             }
             await turnOn();
             setTimeout(finish, HARD_CAP);
